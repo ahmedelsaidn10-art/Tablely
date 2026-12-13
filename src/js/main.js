@@ -25,6 +25,35 @@ function initializeTheme() {
 
 let authLoadFailed = false;
 
+// Keep keyboard focus inside the active modal dialog.
+function initializeModalFocusTrap() {
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Tab') return;
+    const modal = [...document.querySelectorAll('[role="dialog"][aria-modal="true"]')]
+      .find((item) => !item.classList.contains('hidden') && item.getClientRects().length > 0);
+    if (!modal) return;
+
+    const focusable = [...modal.querySelectorAll(
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+    )].filter((item) => item.getClientRects().length > 0);
+    if (!focusable.length) {
+      event.preventDefault();
+      modal.focus();
+      return;
+    }
+
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && (document.activeElement === first || !modal.contains(document.activeElement))) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && (document.activeElement === last || !modal.contains(document.activeElement))) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
+}
+
 // Send visitors to sign in before loading a page that contains personal data.
 function initializeProtectedPage(selector, initializePage, accessCheck = () => Boolean(getCurrentUser())) {
   if (!document.querySelector(selector)) return;
@@ -39,6 +68,7 @@ function initializeProtectedPage(selector, initializePage, accessCheck = () => B
 
 async function startApp() {
   initializeTheme();
+  initializeModalFocusTrap();
   // Translate the page before waiting for the authentication request.
   applySavedLanguagePreference();
   initLanguage();

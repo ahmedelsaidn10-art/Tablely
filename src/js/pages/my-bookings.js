@@ -1,5 +1,6 @@
 import { createBookingCard } from '../components/booking-card.js';
 import { cancelBooking, getBookings } from '../services/bookings.service.js';
+import { escapeHTML } from '../utils/helpers.js';
 
 const list = document.querySelector('#bookings-list');
 const emptyState = document.querySelector('#bookings-empty');
@@ -185,7 +186,7 @@ export async function initMyBookingsPage() {
   try {
     bookings = await getBookings();
   } catch (error) {
-    list.innerHTML = `<p class="rounded-xl bg-red-50 p-4 text-sm text-red-800">${error.message || 'Could not load bookings.'}</p>`;
+    list.innerHTML = `<p class="rounded-xl bg-red-50 p-4 text-sm text-red-800">${escapeHTML(error.message || 'Could not load bookings.')}</p>`;
     return;
   }
   bindInteractions();

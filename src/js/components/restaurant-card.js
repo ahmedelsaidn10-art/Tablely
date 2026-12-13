@@ -7,6 +7,8 @@ export function createRestaurantCard(restaurant) {
     .map((tag) => `<span class="rounded-md bg-surface-low px-2 py-1 text-xs font-semibold text-on-surface-variant">${escapeHTML(tag)}</span>`)
     .join('');
   const saved = isFavorite(restaurant.id);
+  const hasReviews = Number(restaurant.reviewCount || 0) > 0;
+  const ratingLabel = hasReviews ? Number(restaurant.rating || 0).toFixed(1) : 'New';
 
   return `
     <article class="restaurant-card group flex flex-col overflow-hidden rounded-2xl border border-surface-high bg-surface shadow-sm transition hover:-translate-y-1 hover:shadow-xl">
@@ -21,7 +23,7 @@ export function createRestaurantCard(restaurant) {
         <div>
           <div class="flex items-start justify-between gap-3">
             <h3 class="font-display text-lg font-bold leading-snug text-on-surface transition group-hover:text-primary">${escapeHTML(restaurant.name)}</h3>
-            <span class="inline-flex shrink-0 items-center gap-1 rounded-full bg-tertiary-fixed px-2 py-1 text-xs font-bold text-tertiary"><span class="material-symbols-outlined text-sm" aria-hidden="true">star</span>${escapeHTML(Number(restaurant.rating || 0).toFixed(1))}</span>
+            <span class="inline-flex shrink-0 items-center gap-1 rounded-full bg-tertiary-fixed px-2 py-1 text-xs font-bold text-tertiary">${hasReviews ? '<span class="material-symbols-outlined text-sm" aria-hidden="true">star</span>' : ''}${escapeHTML(ratingLabel)}</span>
           </div>
           <p class="mt-2 flex items-center gap-1.5 text-sm text-on-surface-variant"><span class="material-symbols-outlined text-base text-primary" aria-hidden="true">location_on</span>${escapeHTML(restaurant.location)} <span aria-hidden="true">·</span> ${escapeHTML(restaurant.price)}</p>
           <div class="mt-3 flex flex-wrap gap-2">${tags}</div>

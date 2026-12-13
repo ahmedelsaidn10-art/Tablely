@@ -317,7 +317,7 @@ async function refreshReviews() {
     totalPages = result.totalPages || 0;
     totalReviews = result.totalItems || 0;
   } catch (error) {
-    reviewsContainer.innerHTML = `<p class="rounded-xl bg-red-50 p-4 text-sm text-red-800">${error.message || 'Could not load reviews.'}</p>`;
+    reviewsContainer.innerHTML = `<p class="rounded-xl bg-red-50 p-4 text-sm text-red-800">${escapeHTML(error.message || 'Could not load reviews.')}</p>`;
     return;
   }
   renderReviews();

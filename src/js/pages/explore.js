@@ -94,6 +94,14 @@ function readUrlFilters() {
     ? params.get('category')
     : '';
   if (params.get('category') === 'fast-food') searchInput.value = 'fast food';
+  const rating = params.get('minRating');
+  if (rating && [...ratingFilter.options].some((option) => option.value === rating)) {
+    ratingFilter.value = rating;
+  }
+  const sort = params.get('sort');
+  if (sort && [...sortSelect.options].some((option) => option.value === sort)) {
+    sortSelect.value = sort;
+  }
 }
 
 function updateUrl() {

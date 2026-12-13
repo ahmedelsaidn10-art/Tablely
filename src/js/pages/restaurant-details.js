@@ -90,16 +90,11 @@ function renderRestaurantInfo() {
   const hours = document.querySelector('#restaurant-hours');
   hours.innerHTML = `<span class="material-symbols-outlined text-lg text-primary" aria-hidden="true">schedule</span>${escapeHTML(restaurant.hours || restaurant.availability)}`;
 
-  const gallery = restaurant.gallery?.length ? restaurant.gallery : [
-    restaurant.image,
-    '/images/restaurants/aura-bistro.jpg',
-    '/images/cafes/botanica-roastery.jpg',
-    '/images/restaurants/category-fine-dining.jpg',
-    '/images/restaurants/trattoria-della-nonna.jpg',
-  ];
+  const hasGallery = Array.isArray(restaurant.gallery) && restaurant.gallery.length > 0;
+  const gallery = hasGallery ? restaurant.gallery : [restaurant.image].filter(Boolean);
   const [mainImage, ...smallImages] = gallery.slice(0, 5);
   document.querySelector('#restaurant-gallery').innerHTML = `
-    <div class="relative min-h-0 overflow-hidden bg-surface-high lg:col-span-2 lg:row-span-2">
+    <div class="relative min-h-0 overflow-hidden bg-surface-high ${smallImages.length ? 'lg:col-span-2 lg:row-span-2' : 'col-span-full row-span-full'}">
       <img class="h-full w-full object-cover transition duration-700 hover:scale-105" src="${escapeHTML(mainImage)}" alt="${escapeHTML(restaurant.imageAlt || `${restaurant.name} dining room`)}" fetchpriority="high" />
     </div>
     <div class="grid min-h-0 grid-cols-4 gap-2 lg:contents">
@@ -266,7 +261,11 @@ function bindReservationForm() {
 
     const dateLabel = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' })
       .format(new Date(`${booking.date}T00:00:00`));
-    document.querySelector('#booking-success-summary').textContent = `${restaurant.name} · ${dateLabel} at ${booking.time} · ${booking.guests} guests`;
+    const [hour, minute] = String(booking.time).split(':').map(Number);
+    const timeLabel = Number.isInteger(hour) && Number.isInteger(minute)
+      ? new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' }).format(new Date(2000, 0, 1, hour, minute))
+      : booking.time;
+    document.querySelector('#booking-success-summary').textContent = `${restaurant.name} · ${dateLabel} at ${timeLabel} · ${booking.guests} guests`;
     setModalVisibility(document.querySelector('#booking-success-modal'), true);
     } catch (error) {
       showToast(error.message || 'Could not save your reservation. Please try again.');

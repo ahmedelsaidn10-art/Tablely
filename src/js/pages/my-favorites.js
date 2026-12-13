@@ -1,5 +1,6 @@
 import { createRestaurantCard } from '../components/restaurant-card.js';
 import { loadFavorites, toggleFavorite } from '../services/favorites.service.js';
+import { escapeHTML } from '../utils/helpers.js';
 
 const filterButtons = [...document.querySelectorAll('.favorite-filter')];
 const grid = document.querySelector('#favorites-grid');
@@ -85,7 +86,7 @@ async function refreshFavorites() {
     totalPages = result.totalPages || 0;
     renderFavorites();
   } catch (error) {
-    grid.innerHTML = `<p class="col-span-full rounded-xl bg-red-50 p-4 text-sm text-red-800">${error.message || 'Could not load favorites.'}</p>`;
+    grid.innerHTML = `<p class="col-span-full rounded-xl bg-red-50 p-4 text-sm text-red-800">${escapeHTML(error.message || 'Could not load favorites.')}</p>`;
   } finally {
     grid.setAttribute('aria-busy', 'false');
   }
